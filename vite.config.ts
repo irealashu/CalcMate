@@ -12,44 +12,57 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
         manifest: {
-          id: '/',
-          name: 'Modern Scientific Calculator Pro',
-          short_name: 'CalcPro',
-          description: 'A high-precision, natural textbook scientific calculator with calculus engines, polynomial & linear solvers, matrix workbench, statistics, Base-N, and spreadsheet.',
-          theme_color: '#0f172a',
-          background_color: '#090d16',
+          id: './',
+          name: 'CalcMate — Scientific Mathematical Workstation',
+          short_name: 'CalcMate',
+          description:
+            'High-precision natural textbook mathematical workstation featuring advanced graphing, calculus solvers, matrices, statistics, base-N, and quantum mechanics.',
+          theme_color: '#f1f5f9',
+          background_color: '#f1f5f9',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+          start_url: './',
+          scope: './',
           icons: [
             {
-              src: '/icon.svg',
-              sizes: 'any',
-              type: 'image/svg+xml',
+              src: './pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/icon.svg',
+              src: './pwa-512x512.png',
               sizes: '512x512',
-              type: 'image/svg+xml',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: './pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
               purpose: 'maskable',
+            },
+            {
+              src: './icon.svg',
+              sizes: 'any',
+              type: 'image/svg+xml',
+              purpose: 'any',
             },
           ],
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
@@ -58,4 +71,3 @@ export default defineConfig(() => {
     },
   };
 });
-

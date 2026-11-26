@@ -88,7 +88,7 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
       { name: 'Yards', symbol: 'yd', toBase: x => x * 0.9144, fromBase: x => x / 0.9144 },
       { name: 'Miles', symbol: 'mi', toBase: x => x * 1609.344, fromBase: x => x / 1609.344 },
       { name: 'Nautical Miles', symbol: 'NM', toBase: x => x * 1852, fromBase: x => x / 1852 },
-      { name: 'Light Years', symbol: 'ly', toBase: x => x * 9.46073e15, fromBase: x => x / 9.46073e15 }
+      { name: 'Light Years', symbol: 'ly', toBase: x => x * 9.4607304725808e15, fromBase: x => x / 9.4607304725808e15 }
     ]
   },
   {
@@ -101,7 +101,7 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
       { name: 'Pounds', symbol: 'lb', toBase: x => x * 0.45359237, fromBase: x => x / 0.45359237 },
       { name: 'Ounces', symbol: 'oz', toBase: x => x * 0.028349523125, fromBase: x => x / 0.028349523125 },
       { name: 'Metric Tons', symbol: 't', toBase: x => x * 1000, fromBase: x => x / 1000 },
-      { name: 'Atomic Mass Unit', symbol: 'u', toBase: x => x * 1.660539e-27, fromBase: x => x / 1.660539e-27 }
+      { name: 'Atomic Mass Unit', symbol: 'u', toBase: x => x * 1.66053906660e-27, fromBase: x => x / 1.66053906660e-27 }
     ]
   },
   {
@@ -120,7 +120,7 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
       { name: 'Square Centimeters', symbol: 'cm²', toBase: x => x / 10000, fromBase: x => x * 10000 },
       { name: 'Hectares', symbol: 'ha', toBase: x => x * 10000, fromBase: x => x / 10000 },
       { name: 'Acres', symbol: 'ac', toBase: x => x * 4046.8564224, fromBase: x => x / 4046.8564224 },
-      { name: 'Square Feet', symbol: 'ft²', toBase: x => x * 0.092903, fromBase: x => x / 0.092903 },
+      { name: 'Square Feet', symbol: 'ft²', toBase: x => x * 0.09290304, fromBase: x => x / 0.09290304 },
       { name: 'Square Inches', symbol: 'in²', toBase: x => x * 0.00064516, fromBase: x => x / 0.00064516 }
     ]
   },
@@ -154,7 +154,7 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
       { name: 'Meters / second', symbol: 'm/s', toBase: x => x, fromBase: x => x },
       { name: 'Kilometers / hour', symbol: 'km/h', toBase: x => x / 3.6, fromBase: x => x * 3.6 },
       { name: 'Miles / hour', symbol: 'mph', toBase: x => x * 0.44704, fromBase: x => x / 0.44704 },
-      { name: 'Knots', symbol: 'kt', toBase: x => x * 0.514444, fromBase: x => x / 0.514444 },
+      { name: 'Knots', symbol: 'kt', toBase: x => x * (1852 / 3600), fromBase: x => x * (3600 / 1852) },
       { name: 'Speed of Light', symbol: 'c', toBase: x => x * 299792458, fromBase: x => x / 299792458 }
     ]
   },
@@ -196,7 +196,7 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     units: [
       { name: 'Newtons', symbol: 'N', toBase: x => x, fromBase: x => x },
       { name: 'Kilonewtons', symbol: 'kN', toBase: x => x * 1000, fromBase: x => x / 1000 },
-      { name: 'Pound-force', symbol: 'lbf', toBase: x => x * 4.448222, fromBase: x => x / 4.448222 },
+      { name: 'Pound-force', symbol: 'lbf', toBase: x => x * 4.4482216152605, fromBase: x => x / 4.4482216152605 },
       { name: 'Dyne', symbol: 'dyn', toBase: x => x * 1e-5, fromBase: x => x / 1e-5 }
     ]
   },

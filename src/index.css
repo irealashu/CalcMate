@@ -3,39 +3,344 @@
 
 @layer utilities {
   .font-lcd {
-    font-family: 'Fira Code', 'Orbitron', monospace;
+    font-family: 'Fira Code', ui-monospace, SFMono-Regular, monospace;
   }
   .font-sans {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }
 
-/* Hide scrollbars globally across all elements while keeping scrollability */
-* {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
-*::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+/* Studio Drafting-Table Surface */
+.workbench-bg {
+  background-color: #e3e9f0;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.78) 0%, rgba(227, 233, 240, 0) 65%),
+    radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px);
+  background-size: 100% 100%, 20px 20px;
 }
 
-/* Tactile Key Press Effect */
-.calc-btn, .physical-key {
-  transition: all 0.05s ease-out;
+/* Sculpted Precision Hardware Chassis */
+.hardware-chassis {
+  background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 52%, #e2e8f0 100%);
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  box-shadow:
+    0 24px 48px -18px rgba(15, 23, 42, 0.24),
+    0 8px 18px -6px rgba(15, 23, 42, 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -3px 6px rgba(15, 23, 42, 0.08);
+}
+
+/* Recessed Machined Key-Well Cavity */
+.key-tray {
+  background: linear-gradient(180deg, #cfd8e3 0%, #dce3ec 100%);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  box-shadow:
+    inset 0 2px 5px rgba(15, 23, 42, 0.16),
+    inset 0 1px 2px rgba(15, 23, 42, 0.09),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Deeply Recessed Dark Metallic LCD Bezel */
+.lcd-bezel {
+  background: linear-gradient(180deg, #273449 0%, #151e2e 100%);
+  border: 1px solid #0f172a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 2px 0 rgba(255, 255, 255, 0.85),
+    0 6px 14px -4px rgba(15, 23, 42, 0.25);
+}
+
+/* Authentic Reflective Sage-Mint Physical LCD Glass */
+.lcd-screen-light {
+  position: relative;
+  background:
+    linear-gradient(180deg, #bcd9ba 0%, #cbe3c9 35%, #b5d5b3 100%);
+  border: 1px solid #5f7a60;
+  box-shadow:
+    inset 0 6px 14px rgba(9, 30, 14, 0.28),
+    inset 0 2px 3px rgba(9, 30, 14, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.45);
+  color: #081e0f;
+}
+
+.lcd-screen-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(15, 45, 22, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 45, 22, 0.035) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+.lcd-screen-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 38%, rgba(255, 255, 255, 0) 52%);
+}
+
+/* 3D Sculpted Mechanical Keycaps */
+.keycap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-}
-.calc-btn:active, .physical-key:active {
-  transform: translateY(2px) scale(0.98);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+  transition: transform 70ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 70ms cubic-bezier(0.16, 1, 0.3, 1), filter 120ms ease;
+  cursor: pointer;
 }
 
-/* Authentic Light Physical LCD Screen Effect */
-.lcd-screen-light {
-  background: linear-gradient(180deg, #c5e1c4 0%, #b2d6b1 100%);
-  border-color: #8dae8b !important;
-  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  color: #0b2212 !important;
+.keycap:focus-visible {
+  outline: 2px solid #0891b2;
+  outline-offset: 2px;
+}
+
+/* Ivory Numeric Keycap */
+.keycap-num {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 65%, #e5ecf4 100%);
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(148, 163, 184, 0.25),
+    0 3px 0 #b8c4d4,
+    0 5px 8px -2px rgba(15, 23, 42, 0.16);
+}
+.keycap-num:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 70%, #eef2f7 100%);
+}
+.keycap-num:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.12),
+    0 0.5px 0 #b8c4d4,
+    0 1px 2px rgba(15, 23, 42, 0.14);
+}
+
+/* Matte Graphite Scientific Keycap */
+.keycap-sci {
+  background: linear-gradient(180deg, #3b4a5e 0%, #263345 65%, #1d2838 100%);
+  color: #f8fafc;
+  border: 1px solid #1e293b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 3px 0 #0f172a,
+    0 5px 8px -2px rgba(15, 23, 42, 0.28);
+}
+.keycap-sci:hover {
+  background: linear-gradient(180deg, #47586f 0%, #2f3e54 65%, #233043 100%);
+}
+.keycap-sci:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.35),
+    0 0.5px 0 #0f172a,
+    0 1px 2px rgba(15, 23, 42, 0.2);
+}
+
+/* Deep Petrol-Slate Trig / Log Keycap */
+.keycap-trig {
+  background: linear-gradient(180deg, #1e4b5e 0%, #153747 65%, #102b38 100%);
+  color: #ecfeff;
+  border: 1px solid #0e2d3b;
+  box-shadow:
+    inset 0 1px 0 rgba(165, 243, 252, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 3px 0 #081c26,
+    0 5px 8px -2px rgba(8, 28, 38, 0.3);
+}
+.keycap-trig:hover {
+  background: linear-gradient(180deg, #245b72 0%, #1a4356 65%, #133545 100%);
+}
+.keycap-trig:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.35),
+    0 0.5px 0 #081c26,
+    0 1px 2px rgba(8, 28, 38, 0.22);
+}
+
+/* Tactile Amber Operator Keycap */
+.keycap-op {
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 65%, #e58e07 100%);
+  color: #1c1917;
+  border: 1px solid #d97706;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 251, 235, 0.7),
+    inset 0 -1px 0 rgba(180, 83, 9, 0.3),
+    0 3px 0 #b45309,
+    0 5px 8px -2px rgba(180, 83, 9, 0.26);
+}
+.keycap-op:hover {
+  background: linear-gradient(180deg, #fcd34d 0%, #fbbf24 65%, #f59e0b 100%);
+}
+.keycap-op:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    inset 0 1px 2px rgba(120, 53, 15, 0.25),
+    0 0.5px 0 #b45309,
+    0 1px 2px rgba(180, 83, 9, 0.2);
+}
+
+/* Destructive DEL / AC Keycaps */
+.keycap-del {
+  background: linear-gradient(180deg, #f43f5e 0%, #e11d48 65%, #be123c 100%);
+  color: #ffffff;
+  border: 1px solid #be123c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 230, 0.45),
+    0 3px 0 #881337,
+    0 5px 8px -2px rgba(136, 19, 55, 0.28);
+}
+.keycap-del:hover {
+  filter: brightness(1.06);
+}
+.keycap-del:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.28),
+    0 0.5px 0 #881337,
+    0 1px 2px rgba(136, 19, 55, 0.22);
+}
+
+.keycap-ac {
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 65%, #991b1b 100%);
+  color: #ffffff;
+  border: 1px solid #991b1b;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 226, 226, 0.4),
+    0 3px 0 #7f1d1d,
+    0 5px 8px -2px rgba(127, 29, 29, 0.3);
+}
+.keycap-ac:hover {
+  filter: brightness(1.07);
+}
+.keycap-ac:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.3),
+    0 0.5px 0 #7f1d1d,
+    0 1px 2px rgba(127, 29, 29, 0.24);
+}
+
+/* Cobalt-Cyan Primary Equals Actuator */
+.keycap-equals {
+  background: linear-gradient(180deg, #06b6d4 0%, #0284c7 60%, #1d4ed8 100%);
+  color: #ffffff;
+  border: 1px solid #0369a1;
+  box-shadow:
+    inset 0 1.5px 0 rgba(207, 250, 254, 0.55),
+    0 3px 0 #1e3a8a,
+    0 6px 12px -2px rgba(2, 132, 199, 0.38);
+}
+.keycap-equals:hover {
+  filter: brightness(1.07);
+}
+.keycap-equals:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    inset 0 1px 3px rgba(15, 23, 42, 0.3),
+    0 0.5px 0 #1e3a8a,
+    0 1px 3px rgba(2, 132, 199, 0.26);
+}
+
+/* Modifier Keys (SHIFT / ALPHA) */
+.keycap-shift {
+  background: linear-gradient(180deg, #fde68a 0%, #fcd34d 65%, #f59e0b 100%);
+  color: #451a03;
+  border: 1px solid #d97706;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.78),
+    0 3px 0 #b45309,
+    0 5px 8px -2px rgba(180, 83, 9, 0.22);
+}
+.keycap-shift:hover {
+  filter: brightness(1.04);
+}
+.keycap-shift:active,
+.keycap-shift-active {
+  transform: translateY(2px);
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+  border: 1px solid #b45309;
+  box-shadow:
+    inset 0 2px 4px rgba(120, 53, 15, 0.35),
+    0 1px 0 #92400e,
+    0 0 0 2px rgba(245, 158, 11, 0.35);
+}
+
+.keycap-alpha {
+  background: linear-gradient(180deg, #fecdd3 0%, #fda4af 65%, #fb7185 100%);
+  color: #4c0519;
+  border: 1px solid #e11d48;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+    0 3px 0 #9f1239,
+    0 5px 8px -2px rgba(159, 18, 57, 0.22);
+}
+.keycap-alpha:hover {
+  filter: brightness(1.04);
+}
+.keycap-alpha:active,
+.keycap-alpha-active {
+  transform: translateY(2px);
+  background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
+  color: #ffffff;
+  border: 1px solid #9f1239;
+  box-shadow:
+    inset 0 2px 4px rgba(76, 5, 25, 0.35),
+    0 1px 0 #881337,
+    0 0 0 2px rgba(225, 29, 72, 0.35);
+}
+
+/* Tactile Soft Utility Keycap (Navbar & Toolbar) */
+.tactile-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border: 1px solid #cbd5e1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1.5px 0 #cbd5e1,
+    0 2px 4px rgba(15, 23, 42, 0.06);
+  transition: transform 70ms ease, box-shadow 70ms ease, background-color 120ms ease;
+}
+.tactile-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-color: #94a3b8;
+}
+.tactile-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+/* Workbench Elevated Panel Frame for Non-Scientific Modes */
+.workbench-frame {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.96) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  box-shadow:
+    0 16px 36px -16px rgba(15, 23, 42, 0.16),
+    0 4px 10px -2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fadeIn 0.18s ease-out forwards;
 }
 
 @keyframes fadeInUp {
@@ -48,20 +353,14 @@
     transform: translateY(0);
   }
 }
-
 .animate-fade-in-up {
-  animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeInUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes slideLeft {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
-
 .animate-slide-left {
-  animation: slideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

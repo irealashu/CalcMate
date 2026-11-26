@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Delete, RotateCcw } from 'lucide-react';
 import { MemoryRegisterKey, MemoryRegisters } from '../types/calculator';
 
@@ -18,7 +18,7 @@ interface KeypadMatrixProps {
 function triggerHaptic() {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
     try {
-      navigator.vibrate(12);
+      navigator.vibrate(10);
     } catch {
       // Ignore
     }
@@ -34,419 +34,443 @@ export const KeypadMatrix: React.FC<KeypadMatrixProps> = ({
   setShiftActive,
   alphaActive,
   setAlphaActive,
+  onStoreVariable,
 }) => {
-  const handleBtnClick = (action: () => void, freq = 600) => {
+  const handleBtnClick = (action: () => void) => {
     triggerHaptic();
     action();
   };
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) {
-        return;
-      }
+  const shiftSubClass = shiftActive
+    ? 'text-amber-300 font-extrabold drop-shadow-[0_0_4px_rgba(251,191,36,0.65)]'
+    : 'text-amber-300/75 font-semibold';
 
-      if (e.key >= '0' && e.key <= '9') {
-        handleBtnClick(() => onKeyPress(e.key), 700);
-      } else if (e.key === '.') {
-        handleBtnClick(() => onKeyPress('.'), 700);
-      } else if (e.key === '+') {
-        handleBtnClick(() => onKeyPress('+'), 500);
-      } else if (e.key === '-') {
-        handleBtnClick(() => onKeyPress('-'), 500);
-      } else if (e.key === '*') {
-        handleBtnClick(() => onKeyPress('×'), 500);
-      } else if (e.key === '/') {
-        e.preventDefault();
-        handleBtnClick(() => onKeyPress('÷'), 500);
-      } else if (e.key === '^') {
-        handleBtnClick(() => onKeyPress('^'), 650);
-      } else if (e.key === '(' || e.key === ')') {
-        handleBtnClick(() => onKeyPress(e.key), 650);
-      } else if (e.key === 'Enter' || e.key === '=') {
-        e.preventDefault();
-        handleBtnClick(() => onEvaluate(), 800);
-      } else if (e.key === 'Backspace') {
-        e.preventDefault();
-        handleBtnClick(() => onDelete(), 400);
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        handleBtnClick(() => onClear(), 350);
-      } else if (e.key === 's') {
-        handleBtnClick(() => onKeyPress('sin('), 650);
-      } else if (e.key === 'S') {
-        handleBtnClick(() => onKeyPress('asin('), 650);
-      } else if (e.key === 'c') {
-        handleBtnClick(() => onKeyPress('cos('), 650);
-      } else if (e.key === 'C') {
-        handleBtnClick(() => onKeyPress('acos('), 650);
-      } else if (e.key === 't') {
-        handleBtnClick(() => onKeyPress('tan('), 650);
-      } else if (e.key === 'T') {
-        handleBtnClick(() => onKeyPress('atan('), 650);
-      } else if (e.key === 'l' || e.key === 'L') {
-        handleBtnClick(() => onKeyPress('log('), 650);
-      } else if (e.key === 'n' || e.key === 'N') {
-        handleBtnClick(() => onKeyPress('ln('), 650);
-      } else if (e.key === 'p' || e.key === 'P') {
-        handleBtnClick(() => onKeyPress('pi'), 650);
-      } else if (e.key === 'q' || e.key === 'Q') {
-        handleBtnClick(() => onKeyPress('sqrt('), 650);
-      } else if (e.key === 'x' || e.key === 'X') {
-        handleBtnClick(() => onKeyPress('X'), 650);
-      } else if (e.key === 'y' || e.key === 'Y') {
-        handleBtnClick(() => onKeyPress('Y'), 650);
-      } else if (e.key === 'm' || e.key === 'M') {
-        handleBtnClick(() => onKeyPress('M'), 650);
-      } else if (e.key === 'e' || e.key === 'E') {
-        handleBtnClick(() => onKeyPress('*10^'), 650);
-      }
-    };
+  const alphaSubClass = alphaActive
+    ? 'text-rose-300 font-extrabold drop-shadow-[0_0_4px_rgba(251,113,133,0.65)]'
+    : 'text-rose-300/70 font-semibold';
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onKeyPress, onDelete, onClear, onEvaluate]);
-
-  const numKeyClass = 'bg-slate-100 hover:bg-white text-slate-900 border-slate-300 shadow-2xs font-bold';
-  const funcKeyClass = 'bg-slate-200/80 hover:bg-slate-300 text-slate-800 border-slate-300/80 shadow-2xs font-semibold';
-  const cyanFuncClass = 'bg-cyan-50 hover:bg-cyan-100 text-cyan-950 border-cyan-300 font-bold';
-  const opKeyClass = 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-lcd text-xl font-black border-amber-400 shadow-xs';
+  const shiftSubLightClass = shiftActive
+    ? 'text-amber-700 font-extrabold'
+    : 'text-amber-700/70 font-semibold';
 
   return (
-    <div className="rounded-2xl p-3 md:p-5 border border-slate-200 bg-white shadow-xl space-y-2.5 select-none transition-colors">
-      {/* Row 1: SHIFT, ALPHA, (, ), ÷R */}
-      <div className="grid grid-cols-5 gap-1.5 md:gap-2">
+    <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-2 gap-2 sm:gap-3 select-none">
+      {/* LEFT DECK (Desktop) / TOP DECK (Mobile): 5x4 Scientific & Modifier Matrix */}
+      <div className="key-tray rounded-2xl p-1.5 sm:p-2.5 flex-1 min-h-0 grid grid-cols-5 grid-rows-4 gap-1.5 sm:gap-2">
+        {/* Row 1: SHIFT, ALPHA, (, ), ÷R */}
         <button
-          onClick={() => handleBtnClick(() => setShiftActive(prev => !prev), 900)}
-          className={`physical-key py-2 rounded-lg text-xs font-black border transition flex items-center justify-center ${
-            shiftActive
-              ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md'
-              : 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
+          type="button"
+          onClick={() => handleBtnClick(() => setShiftActive(prev => !prev))}
+          className={`keycap flex-col rounded-xl text-[11px] sm:text-xs font-extrabold tracking-wider ${
+            shiftActive ? 'keycap-shift-active' : 'keycap-shift'
           }`}
         >
-          <span className="tracking-wider">SHIFT</span>
+          <span
+            className={`w-4 h-1 rounded-full mb-1 transition-colors ${
+              shiftActive ? 'bg-amber-200 shadow-[0_0_6px_#fef08a]' : 'bg-amber-900/25'
+            }`}
+          />
+          <span>SHIFT</span>
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => setAlphaActive(prev => !prev), 900)}
-          className={`physical-key py-2 rounded-lg text-xs font-black border transition flex items-center justify-center ${
-            alphaActive
-              ? 'bg-rose-600 text-white border-rose-400 shadow-md'
-              : 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200'
+          type="button"
+          onClick={() => handleBtnClick(() => setAlphaActive(prev => !prev))}
+          className={`keycap flex-col rounded-xl text-[11px] sm:text-xs font-extrabold tracking-wider ${
+            alphaActive ? 'keycap-alpha-active' : 'keycap-alpha'
           }`}
         >
-          <span className="tracking-wider">ALPHA</span>
+          <span
+            className={`w-4 h-1 rounded-full mb-1 transition-colors ${
+              alphaActive ? 'bg-rose-200 shadow-[0_0_6px_#fecdd3]' : 'bg-rose-950/25'
+            }`}
+          />
+          <span>ALPHA</span>
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('('), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-bold font-mono border ${funcKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? '%' : '('))}
+          className="keycap keycap-sci rounded-xl text-sm sm:text-base font-mono font-bold"
+          title="Open Parenthesis ( | SHIFT: %"
         >
-          (
+          <span className={`text-[9px] sm:text-[10px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            %
+          </span>
+          <span className="mt-1.5">(</span>
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress(')'), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-bold font-mono border ${funcKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? ',' : ')'))}
+          className="keycap keycap-sci rounded-xl text-sm sm:text-base font-mono font-bold"
+          title="Close Parenthesis ) | SHIFT: Comma ,"
         >
-          )
+          <span className={`text-[9px] sm:text-[10px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            ,
+          </span>
+          <span className="mt-1.5">)</span>
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('÷R'), 650)}
-          className="physical-key py-2 rounded-lg font-bold text-xs border bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200"
-          title="Remainder Division"
+          type="button"
+          onClick={() =>
+            handleBtnClick(() => {
+              if (shiftActive) {
+                onStoreVariable('M');
+                setShiftActive(false);
+              } else if (alphaActive) {
+                onKeyPress('M');
+              } else {
+                onKeyPress('÷R');
+              }
+            })
+          }
+          className="keycap keycap-sci rounded-xl text-xs sm:text-sm font-mono font-bold"
+          title="Remainder Division | SHIFT: Store to M | ALPHA: M"
         >
-          ÷R
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            M+
+          </span>
+          <span className={`text-[9px] font-mono absolute top-1 right-1.5 leading-none ${alphaSubClass}`}>
+            M
+          </span>
+          <span className="mt-1.5 text-amber-200">÷R</span>
         </button>
-      </div>
 
-      {/* Row 2: Trig Functions */}
-      <div className="grid grid-cols-5 gap-1.5 md:gap-2">
+        {/* Row 2: Trig & Log Functions */}
         <button
-          onClick={() => handleBtnClick(() => onKeyPress(shiftActive && alphaActive ? 'asinh(' : shiftActive ? 'asin(' : alphaActive ? 'sinh(' : 'sin('), 650)}
-          className={`physical-key py-2.5 rounded-lg text-xs font-bold border relative ${cyanFuncClass}`}
+          type="button"
+          onClick={() =>
+            handleBtnClick(() =>
+              onKeyPress(shiftActive && alphaActive ? 'asinh(' : shiftActive ? 'asin(' : alphaActive ? 'sinh(' : 'sin(')
+            )
+          }
+          className="keycap keycap-trig rounded-xl text-xs sm:text-sm font-bold"
         >
-          <span className="text-[9px] text-amber-700 font-mono absolute top-0.5 left-1">
-            {shiftActive ? 'sin⁻¹' : ''}
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            sin⁻¹
           </span>
-          <span className="text-[9px] text-rose-700 font-mono absolute top-0.5 right-1">
-            {alphaActive ? 'sinh' : ''}
+          <span className={`text-[9px] font-mono absolute top-1 right-1.5 leading-none ${alphaSubClass}`}>
+            sinh
           </span>
-          <span>sin</span>
+          <span className="mt-2">sin</span>
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress(shiftActive && alphaActive ? 'acosh(' : shiftActive ? 'acos(' : alphaActive ? 'cosh(' : 'cos('), 650)}
-          className={`physical-key py-2.5 rounded-lg text-xs font-bold border relative ${cyanFuncClass}`}
+          type="button"
+          onClick={() =>
+            handleBtnClick(() =>
+              onKeyPress(shiftActive && alphaActive ? 'acosh(' : shiftActive ? 'acos(' : alphaActive ? 'cosh(' : 'cos(')
+            )
+          }
+          className="keycap keycap-trig rounded-xl text-xs sm:text-sm font-bold"
         >
-          <span className="text-[9px] text-amber-700 font-mono absolute top-0.5 left-1">
-            {shiftActive ? 'cos⁻¹' : ''}
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            cos⁻¹
           </span>
-          <span className="text-[9px] text-rose-700 font-mono absolute top-0.5 right-1">
-            {alphaActive ? 'cosh' : ''}
+          <span className={`text-[9px] font-mono absolute top-1 right-1.5 leading-none ${alphaSubClass}`}>
+            cosh
           </span>
-          <span>cos</span>
+          <span className="mt-2">cos</span>
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress(shiftActive && alphaActive ? 'atanh(' : shiftActive ? 'atan(' : alphaActive ? 'tanh(' : 'tan('), 650)}
-          className={`physical-key py-2.5 rounded-lg text-xs font-bold border relative ${cyanFuncClass}`}
+          type="button"
+          onClick={() =>
+            handleBtnClick(() =>
+              onKeyPress(shiftActive && alphaActive ? 'atanh(' : shiftActive ? 'atan(' : alphaActive ? 'tanh(' : 'tan(')
+            )
+          }
+          className="keycap keycap-trig rounded-xl text-xs sm:text-sm font-bold"
         >
-          <span className="text-[9px] text-amber-700 font-mono absolute top-0.5 left-1">
-            {shiftActive ? 'tan⁻¹' : ''}
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            tan⁻¹
           </span>
-          <span className="text-[9px] text-rose-700 font-mono absolute top-0.5 right-1">
-            {alphaActive ? 'tanh' : ''}
+          <span className={`text-[9px] font-mono absolute top-1 right-1.5 leading-none ${alphaSubClass}`}>
+            tanh
           </span>
-          <span>tan</span>
+          <span className="mt-2">tan</span>
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? '10^(' : 'log('), 650)}
-          className={`physical-key py-2.5 rounded-lg text-xs font-bold border relative ${cyanFuncClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? '10^(' : 'log('))}
+          className="keycap keycap-trig rounded-xl text-xs sm:text-sm font-bold"
         >
-          <span className="text-[9px] text-amber-700 font-mono absolute top-0.5 left-1">
-            {shiftActive ? '10ˣ' : ''}
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            10ˣ
           </span>
-          <span>log</span>
+          <span className="mt-2">log</span>
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? 'e^(' : 'ln('), 650)}
-          className={`physical-key py-2.5 rounded-lg text-xs font-bold border relative ${cyanFuncClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? 'e^(' : 'ln('))}
+          className="keycap keycap-trig rounded-xl text-xs sm:text-sm font-bold"
         >
-          <span className="text-[9px] text-amber-700 font-mono absolute top-0.5 left-1">
-            {shiftActive ? 'eˣ' : ''}
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            eˣ
           </span>
-          <span>ln</span>
+          <span className="mt-2">ln</span>
         </button>
-      </div>
 
-      {/* Row 3: Powers & Roots / Factorials */}
-      <div className="grid grid-cols-5 gap-1.5 md:gap-2">
+        {/* Row 3: Powers, Roots & Factorials */}
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('^2'), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-mono font-bold border ${funcKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('^2'))}
+          className="keycap keycap-sci rounded-xl text-xs sm:text-sm font-mono font-bold"
         >
           x²
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('^3'), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-mono font-bold border ${funcKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('^3'))}
+          className="keycap keycap-sci rounded-xl text-xs sm:text-sm font-mono font-bold"
         >
           x³
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('^'), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-mono font-bold border ${funcKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('^'))}
+          className="keycap keycap-sci rounded-xl text-xs sm:text-sm font-mono font-bold"
         >
           xʸ
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? 'cbrt(' : 'sqrt('), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-bold border ${funcKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? 'cbrt(' : 'sqrt('))}
+          className="keycap keycap-sci rounded-xl text-xs sm:text-sm font-bold"
         >
-          {shiftActive ? '∛x' : '√x'}
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            ∛x
+          </span>
+          <span className="mt-2">√x</span>
         </button>
 
         <button
-          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? '!' : '^(-1)'), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-mono font-bold border ${funcKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? '!' : '^(-1)'))}
+          className="keycap keycap-sci rounded-xl text-xs sm:text-sm font-mono font-bold"
         >
-          {shiftActive ? 'n!' : 'x⁻¹'}
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            n!
+          </span>
+          <span className="mt-2">x⁻¹</span>
+        </button>
+
+        {/* Row 4: Combinatorics, Number Theory & Constants */}
+        <button
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? 'gcd(' : alphaActive ? 'A' : 'nCr('))}
+          className="keycap keycap-sci rounded-xl text-xs sm:text-sm font-bold"
+        >
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            gcd
+          </span>
+          <span className={`text-[9px] font-mono absolute top-1 right-1.5 leading-none ${alphaSubClass}`}>
+            A
+          </span>
+          <span className="mt-2">nCr</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? 'lcm(' : alphaActive ? 'B' : 'nPr('))}
+          className="keycap keycap-sci rounded-xl text-xs sm:text-sm font-bold"
+        >
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubClass}`}>
+            lcm
+          </span>
+          <span className={`text-[9px] font-mono absolute top-1 right-1.5 leading-none ${alphaSubClass}`}>
+            B
+          </span>
+          <span className="mt-2">nPr</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(alphaActive ? 'C' : 'abs('))}
+          className="keycap keycap-sci rounded-xl text-xs sm:text-sm font-bold"
+        >
+          <span className={`text-[9px] font-mono absolute top-1 right-1.5 leading-none ${alphaSubClass}`}>
+            C
+          </span>
+          <span className="mt-2">|x|</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(alphaActive ? 'D' : 'pi'))}
+          className="keycap keycap-sci rounded-xl text-sm sm:text-base font-mono font-bold"
+        >
+          <span className={`text-[9px] font-mono absolute top-1 right-1.5 leading-none ${alphaSubClass}`}>
+            D
+          </span>
+          <span className="mt-2">π</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(alphaActive ? 'E' : 'e'))}
+          className="keycap keycap-sci rounded-xl text-sm sm:text-base font-mono font-bold"
+        >
+          <span className={`text-[9px] font-mono absolute top-1 right-1.5 leading-none ${alphaSubClass}`}>
+            E
+          </span>
+          <span className="mt-2">e</span>
         </button>
       </div>
 
-      {/* Row 4: Number Theory / Combinatorics */}
-      <div className="grid grid-cols-5 gap-1.5 md:gap-2">
+      {/* RIGHT DECK (Desktop) / BOTTOM DECK (Mobile): 5x4 Numpad & Arithmetic Matrix */}
+      <div className="key-tray rounded-2xl p-1.5 sm:p-2.5 flex-1 min-h-0 grid grid-cols-5 grid-rows-4 gap-1.5 sm:gap-2">
+        {/* Row 1: 7, 8, 9, DEL, AC */}
         <button
-          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? 'gcd(' : alphaActive ? 'A' : 'nCr('), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-bold border relative ${funcKeyClass}`}
-        >
-          <span className="text-[9px] text-amber-700 font-mono absolute top-0.5 left-1">
-            {shiftActive ? 'gcd' : ''}
-          </span>
-          <span className="text-[9px] text-rose-700 font-mono absolute top-0.5 right-1">
-            {alphaActive ? 'A' : ''}
-          </span>
-          <span>nCr</span>
-        </button>
-
-        <button
-          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? 'lcm(' : alphaActive ? 'B' : 'nPr('), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-bold border relative ${funcKeyClass}`}
-        >
-          <span className="text-[9px] text-amber-700 font-mono absolute top-0.5 left-1">
-            {shiftActive ? 'lcm' : ''}
-          </span>
-          <span className="text-[9px] text-rose-700 font-mono absolute top-0.5 right-1">
-            {alphaActive ? 'B' : ''}
-          </span>
-          <span>nPr</span>
-        </button>
-
-        <button
-          onClick={() => handleBtnClick(() => onKeyPress(alphaActive ? 'C' : 'abs('), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-bold border relative ${funcKeyClass}`}
-        >
-          <span className="text-[9px] text-rose-700 font-mono absolute top-0.5 right-1">
-            {alphaActive ? 'C' : ''}
-          </span>
-          <span>|x|</span>
-        </button>
-
-        <button
-          onClick={() => handleBtnClick(() => onKeyPress(alphaActive ? 'D' : 'pi'), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-mono font-bold border relative ${funcKeyClass}`}
-        >
-          <span className="text-[9px] text-rose-700 font-mono absolute top-0.5 right-1">
-            {alphaActive ? 'D' : ''}
-          </span>
-          <span>π</span>
-        </button>
-
-        <button
-          onClick={() => handleBtnClick(() => onKeyPress(alphaActive ? 'E' : 'e'), 650)}
-          className={`physical-key py-2 rounded-lg text-xs font-mono font-bold border relative ${funcKeyClass}`}
-        >
-          <span className="text-[9px] text-rose-700 font-mono absolute top-0.5 right-1">
-            {alphaActive ? 'E' : ''}
-          </span>
-          <span>e</span>
-        </button>
-      </div>
-
-      {/* Main Numpad & Operations: (7, 8, 9, DEL, AC) */}
-      <div className="grid grid-cols-5 gap-1.5 md:gap-2 pt-1">
-        <button
-          onClick={() => handleBtnClick(() => onKeyPress('7'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('7'))}
+          className="keycap keycap-num rounded-xl font-lcd text-lg sm:text-2xl font-bold tabular-nums"
         >
           7
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('8'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('8'))}
+          className="keycap keycap-num rounded-xl font-lcd text-lg sm:text-2xl font-bold tabular-nums"
         >
           8
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('9'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('9'))}
+          className="keycap keycap-num rounded-xl font-lcd text-lg sm:text-2xl font-bold tabular-nums"
         >
           9
         </button>
         <button
-          onClick={() => handleBtnClick(() => onDelete(), 400)}
-          className="physical-key py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs md:text-sm border border-rose-500 shadow-xs flex items-center justify-center gap-1"
+          type="button"
+          onClick={() => handleBtnClick(() => onDelete())}
+          className="keycap keycap-del rounded-xl font-bold text-xs sm:text-sm gap-1"
         >
-          <Delete className="w-4 h-4" />
+          <Delete className="w-4 h-4 shrink-0" />
           <span>DEL</span>
         </button>
         <button
-          onClick={() => handleBtnClick(() => onClear(), 350)}
-          className="physical-key py-3 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-xs md:text-sm border border-red-500 shadow-xs flex items-center justify-center gap-1"
+          type="button"
+          onClick={() => handleBtnClick(() => onClear())}
+          className="keycap keycap-ac rounded-xl font-bold text-xs sm:text-sm gap-1"
         >
-          <RotateCcw className="w-4 h-4" />
+          <RotateCcw className="w-3.5 h-3.5 shrink-0" />
           <span>AC</span>
         </button>
-      </div>
 
-      {/* Row 6: (4, 5, 6, ×, ÷) */}
-      <div className="grid grid-cols-5 gap-1.5 md:gap-2">
+        {/* Row 2: 4, 5, 6, ×, ÷ */}
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('4'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('4'))}
+          className="keycap keycap-num rounded-xl font-lcd text-lg sm:text-2xl font-bold tabular-nums"
         >
           4
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('5'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('5'))}
+          className="keycap keycap-num rounded-xl font-lcd text-lg sm:text-2xl font-bold tabular-nums"
         >
           5
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('6'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('6'))}
+          className="keycap keycap-num rounded-xl font-lcd text-lg sm:text-2xl font-bold tabular-nums"
         >
           6
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('×'), 500)}
-          className={`physical-key py-3 rounded-xl ${opKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('×'))}
+          className="keycap keycap-op rounded-xl font-lcd text-xl sm:text-2xl font-black"
         >
           ×
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('÷'), 500)}
-          className={`physical-key py-3 rounded-xl ${opKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('÷'))}
+          className="keycap keycap-op rounded-xl font-lcd text-xl sm:text-2xl font-black"
         >
           ÷
         </button>
-      </div>
 
-      {/* Row 7: (1, 2, 3, +, -) */}
-      <div className="grid grid-cols-5 gap-1.5 md:gap-2">
+        {/* Row 3: 1, 2, 3, +, − */}
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('1'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('1'))}
+          className="keycap keycap-num rounded-xl font-lcd text-lg sm:text-2xl font-bold tabular-nums"
         >
           1
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('2'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('2'))}
+          className="keycap keycap-num rounded-xl font-lcd text-lg sm:text-2xl font-bold tabular-nums"
         >
           2
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('3'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('3'))}
+          className="keycap keycap-num rounded-xl font-lcd text-lg sm:text-2xl font-bold tabular-nums"
         >
           3
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('+'), 500)}
-          className={`physical-key py-3 rounded-xl ${opKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('+'))}
+          className="keycap keycap-op rounded-xl font-lcd text-xl sm:text-2xl font-black"
         >
           +
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('-'), 500)}
-          className={`physical-key py-3 rounded-xl ${opKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('-'))}
+          className="keycap keycap-op rounded-xl font-lcd text-xl sm:text-2xl font-black"
         >
           −
         </button>
-      </div>
 
-      {/* Row 8: (0, ., ×10ˣ, col-span-2 equals) */}
-      <div className="grid grid-cols-5 gap-1.5 md:gap-2">
+        {/* Row 4: 0, ., ×10ˣ / Ans, = (col-span-2) */}
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('0'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('0'))}
+          className="keycap keycap-num rounded-xl font-lcd text-lg sm:text-2xl font-bold tabular-nums"
         >
           0
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('.'), 700)}
-          className={`physical-key py-3 rounded-xl font-lcd text-xl md:text-2xl font-bold border ${numKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress('.'))}
+          className="keycap keycap-num rounded-xl font-lcd text-xl sm:text-2xl font-black"
         >
           .
         </button>
         <button
-          onClick={() => handleBtnClick(() => onKeyPress('*10^'), 650)}
-          className={`physical-key py-3 rounded-xl font-mono text-xs md:text-sm font-extrabold border ${funcKeyClass}`}
+          type="button"
+          onClick={() => handleBtnClick(() => onKeyPress(shiftActive ? 'Ans' : '*10^'))}
+          className="keycap keycap-num rounded-xl font-mono text-xs sm:text-sm font-extrabold"
+          title="Scientific Notation ×10ˣ | SHIFT: Ans"
         >
-          ×10ˣ
+          <span className={`text-[9px] font-mono absolute top-1 left-1.5 leading-none ${shiftSubLightClass}`}>
+            Ans
+          </span>
+          <span className="mt-2">×10ˣ</span>
         </button>
         <button
-          onClick={() => handleBtnClick(() => onEvaluate(), 800)}
-          className="col-span-2 physical-key py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-lcd text-2xl font-black border border-cyan-400 shadow-md shadow-cyan-600/30"
+          type="button"
+          onClick={() => handleBtnClick(() => onEvaluate())}
+          className="col-span-2 keycap keycap-equals rounded-xl font-lcd text-2xl sm:text-3xl font-black"
+          title="Evaluate (=)"
         >
           =
         </button>

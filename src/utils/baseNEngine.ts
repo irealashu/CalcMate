@@ -53,29 +53,65 @@ export function formatBaseN(val: bigint, base: BaseNType, bits: WordSize, signed
   return masked.toString();
 }
 
-export function parseBaseNInput(input: string, base: BaseNType, bits: WordSize): bigint {
-  if (!input || input.trim() === '') return 0n;
-  const clean = input.trim().replace(/\s+/g, '');
+export function tryParseBaseNInput(
+  input: string,
+  base: BaseNType,
+  bits: WordSize
+): { value: bigint; valid: boolean } {
+  const trimmed = input.trim().replace(/\s+/g, '');
+  if (trimmed === '' || trimmed === '-') {
+    return { value: 0n, valid: true };
+  }
 
   try {
     let parsed = 0n;
-    if (base === 'HEX') parsed = BigInt('0x' + clean);
-    else if (base === 'OCT') parsed = BigInt('0o' + clean);
-    else if (base === 'BIN') parsed = BigInt('0b' + clean);
-    else if (base === 'DEC') parsed = BigInt(clean);
+    if (base === 'HEX') {
+      const cleaned = trimmed.replace(/^0[xX]/, '');
+      if (!/^[0-9a-fA-F]+$/.test(cleaned)) return { value: 0n, valid: false };
+      parsed = BigInt('0x' + cleaned);
+    } else if (base === 'OCT') {
+      const cleaned = trimmed.replace(/^0[oO]/, '');
+      if (!/^[0-7]+$/.test(cleaned)) return { value: 0n, valid: false };
+      parsed = BigInt('0o' + cleaned);
+    } else if (base === 'BIN') {
+      const cleaned = trimmed.replace(/^0[bB]/, '');
+      if (!/^[01]+$/.test(cleaned)) return { value: 0n, valid: false };
+      parsed = BigInt('0b' + cleaned);
+    } else {
+      if (!/^-?[0-9]+$/.test(trimmed)) return { value: 0n, valid: false };
+      parsed = BigInt(trimmed);
+    }
 
-    return maskToWord(parsed, bits);
+    return { value: maskToWord(parsed, bits), valid: true };
   } catch {
-    return 0n;
+    return { value: 0n, valid: false };
   }
 }
 
-export type BitwiseOp = 'ADD' | 'SUB' | 'MUL' | 'AND' | 'OR' | 'XOR' | 'XNOR' | 'NOT' | 'SHL' | 'SHR' | 'ASR' | 'ROL' | 'ROR';
+export function parseBaseNInput(input: string, base: BaseNType, bits: WordSize): bigint {
+  return tryParseBaseNInput(input, base, bits).value;
+}
+
+export type BitwiseOp =
+  | 'ADD'
+  | 'SUB'
+  | 'MUL'
+  | 'AND'
+  | 'OR'
+  | 'XOR'
+  | 'XNOR'
+  | 'NOT'
+  | 'SHL'
+  | 'SHR'
+  | 'ASR'
+  | 'ROL'
+  | 'ROR';
 
 export function executeBitwise(a: bigint, b: bigint, op: BitwiseOp, bits: WordSize): bigint {
   const mask = getWordMask(bits);
   const valA = maskToWord(a, bits);
   const valB = maskToWord(b, bits);
+  const bitsBig = BigInt(bits);
 
   switch (op) {
     case 'ADD': return (valA + valB) & mask;
@@ -86,20 +122,29 @@ export function executeBitwise(a: bigint, b: bigint, op: BitwiseOp, bits: WordSi
     case 'XOR': return (valA ^ valB) & mask;
     case 'XNOR': return (~(valA ^ valB)) & mask;
     case 'NOT': return (~valA) & mask;
-    case 'SHL': return (valA << valB) & mask;
-    case 'SHR': return (valA >> valB) & mask;
+    case 'SHL': {
+      if (valB >= bitsBig) return 0n;
+      return (valA << valB) & mask;
+    }
+    case 'SHR': {
+      if (valB >= bitsBig) return 0n;
+      return (valA >> valB) & mask;
+    }
     case 'ASR': {
       const signedA = toSigned(valA, bits);
+      if (valB >= bitsBig) return signedA < 0n ? mask : 0n;
       const shifted = signedA >> valB;
       return maskToWord(shifted, bits);
     }
     case 'ROL': {
-      const bMod = BigInt(valB % BigInt(bits));
-      return ((valA << bMod) | (valA >> (BigInt(bits) - bMod))) & mask;
+      const bMod = valB % bitsBig;
+      if (bMod === 0n) return valA;
+      return ((valA << bMod) | (valA >> (bitsBig - bMod))) & mask;
     }
     case 'ROR': {
-      const bMod = BigInt(valB % BigInt(bits));
-      return ((valA >> bMod) | (valA << (BigInt(bits) - bMod))) & mask;
+      const bMod = valB % bitsBig;
+      if (bMod === 0n) return valA;
+      return ((valA >> bMod) | (valA << (bitsBig - bMod))) & mask;
     }
   }
 }

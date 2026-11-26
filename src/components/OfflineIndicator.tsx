@@ -22,9 +22,13 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-3 right-3 z-50 flex items-center gap-2 rounded-lg bg-amber-500/90 text-slate-950 px-3 py-1.5 text-xs font-bold shadow-lg backdrop-blur-xs border border-amber-300">
-      <WifiOff className="w-4 h-4 animate-bounce" />
-      <span>Offline Mode — All Math Operations Running Locally</span>
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed bottom-3 right-3 z-50 flex items-center gap-2 rounded-lg bg-amber-100 text-amber-950 px-3 py-1.5 text-xs font-semibold shadow-md border border-amber-300"
+    >
+      <WifiOff className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+      <span>Offline — All calculations run locally</span>
     </div>
   );
 };
